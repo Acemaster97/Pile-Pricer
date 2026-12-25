@@ -50,8 +50,11 @@ def bulk_cards():
     """every paper card, trimmed to the fields used here"""
     listing = get(API + "/bulk-data").json()["data"]
     item = next(d for d in listing if d["type"] == "default_cards")
+    url = item.get("jsonl_download_uri") or item.get("download_uri")
+    if not url:
+        raise SystemExit(f"Scryfall changed its download list again. It now has these fields: {sorted(item)}")
     path = STATE / "bulk.tmp"
-    with get(item["download_uri"], stream=True) as r, open(path, "wb") as f:
+    with get(url, stream=True) as r, open(path, "wb") as f:
         for part in r.iter_content(1 << 20):
             f.write(part)
     with open(path, "rb") as f:
