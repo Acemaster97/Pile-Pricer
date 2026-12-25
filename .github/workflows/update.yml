@@ -1,0 +1,61 @@
+name: Update prices and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 11 * * *"      # every morning; new cards are added on Mondays
+  workflow_dispatch:
+    inputs:
+      new_cards:
+        description: Also look for new cards now
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy requests opencv-python-headless
+      - name: Get the saved fingerprints
+        uses: actions/cache/restore@v6
+        with:
+          path: state
+          key: cards-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cards-v1-
+      - name: Build the card data
+        id: build
+        run: python tools/build_data.py
+        env:
+          NEW_CARDS: ${{ inputs.new_cards }}
+      - name: Save the fingerprints for next time
+        if: steps.build.outputs.changed == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: state
+          key: cards-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Collect the site
+        run: |
+          mkdir site
+          cp -r index.html app.js scan-worker.js sw.js manifest.webmanifest icons data site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
