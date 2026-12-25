@@ -1,0 +1,16 @@
+{
+  "name": "Pile Pricer",
+  "short_name": "Pile Pricer",
+  "description": "Scan Magic cards hands-free and see what each one is worth.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c4438",
+  "theme_color": "#1c4438",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
